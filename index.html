@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Plant Guardian</title>
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <main class="phone-app">
+    <section id="homeScreen" class="screen active">
+      <div class="hero">
+        <div class="leaf-badge">🌿</div>
+        <p class="eyebrow">공공식물 돌봄 플랫폼</p>
+        <h1>AI Plant Guardian</h1>
+        <p class="subtitle">AI가 함께하는 우리 동네 공공식물 돌봄 플랫폼</p>
+      </div>
+
+      <div class="summary-grid">
+        <article class="card score-card">
+          <div class="circle-score" id="healthCircle">
+            <span id="healthScoreText">90</span>
+            <small>/100</small>
+          </div>
+          <div>
+            <p class="label">우리 동네 식물 건강</p>
+            <strong id="healthMessage">건강해요!</strong>
+          </div>
+        </article>
+
+        <article class="card point-card">
+          <span class="card-icon">⭐</span>
+          <p class="label">내 포인트</p>
+          <strong id="pointText">120P</strong>
+        </article>
+      </div>
+
+      <article class="card">
+        <div class="section-title">
+          <span>📝</span>
+          <h2>최근 활동</h2>
+        </div>
+        <ul id="activityList" class="activity-list"></ul>
+      </article>
+
+      <nav class="menu-grid" aria-label="주요 메뉴">
+        <button onclick="showScreen('diagnosisScreen')">📷<span>AI 식물 진단</span></button>
+        <button onclick="showScreen('wateringScreen')">💧<span>물 주기 알림</span></button>
+        <button onclick="showScreen('growthScreen')">🌱<span>한 줄 성장 기록</span></button>
+        <button onclick="showScreen('recommendScreen')">🪴<span>식물 추천</span></button>
+        <button class="wide" onclick="showScreen('communityScreen')">💬<span>커뮤니티</span></button>
+      </nav>
+
+      <div class="plant-illustration" aria-hidden="true">
+        <div class="sun"></div>
+        <div class="plant">
+          <span class="leaf leaf-left"></span>
+          <span class="leaf leaf-right"></span>
+          <span class="leaf leaf-top"></span>
+          <span class="stem"></span>
+          <span class="pot"></span>
+        </div>
+      </div>
+
+      <button class="reset-button" onclick="resetAppData()">제출용 데이터 초기화</button>
+    </section>
+
+    <section id="diagnosisScreen" class="screen">
+      <header class="screen-header">
+        <button class="icon-button" onclick="showScreen('homeScreen')" aria-label="홈으로">←</button>
+        <h2>AI 식물 진단</h2>
+      </header>
+
+      <article class="card form-card">
+        <label for="diagnosisPlant">식물 선택</label>
+        <select id="diagnosisPlant">
+          <option>몬스테라</option>
+          <option>바질</option>
+          <option>스투키</option>
+          <option>다육식물</option>
+          <option>고무나무</option>
+          <option>공용 화단</option>
+        </select>
+
+        <label class="file-label" for="plantPhoto">📷 사진 등록</label>
+        <input id="plantPhoto" type="file" accept="image/*">
+
+        <div id="photoPreview" class="photo-preview">
+          <div class="mock-plant">🪴</div>
+          <p>사진을 등록하면 미리보기가 표시돼요.</p>
+        </div>
+
+        <button class="primary-button" onclick="analyzePlant()">AI 분석하기</button>
+      </article>
+
+      <article id="diagnosisResult" class="card result-card hidden"></article>
+      <button class="secondary-button" onclick="showScreen('homeScreen')">홈으로 돌아가기</button>
+    </section>
+
+    <section id="wateringScreen" class="screen">
+      <header class="screen-header">
+        <button class="icon-button" onclick="showScreen('homeScreen')" aria-label="홈으로">←</button>
+        <h2>물 주기 알림</h2>
+      </header>
+
+      <article class="card form-card">
+        <label for="wateringPlant">식물 선택</label>
+        <select id="wateringPlant">
+          <option>몬스테라</option>
+          <option>바질</option>
+          <option>스투키</option>
+          <option>다육식물</option>
+          <option>고무나무</option>
+          <option>공용 화단</option>
+        </select>
+
+        <label for="waterDays">마지막으로 물 준 지 며칠?</label>
+        <input id="waterDays" type="number" min="0" placeholder="예: 6">
+
+        <button class="primary-button" onclick="checkWatering()">물 주기 확인</button>
+      </article>
+
+      <article id="wateringResult" class="card result-card hidden"></article>
+      <button class="secondary-button" onclick="showScreen('homeScreen')">홈으로 돌아가기</button>
+    </section>
+
+    <section id="growthScreen" class="screen">
+      <header class="screen-header">
+        <button class="icon-button" onclick="showScreen('homeScreen')" aria-label="홈으로">←</button>
+        <h2>한 줄 성장 기록</h2>
+      </header>
+
+      <article class="card form-card">
+        <label for="growthInput">오늘의 기록</label>
+        <input id="growthInput" type="text" placeholder="예: 오늘 식물 잎이 더 커졌다">
+        <button class="primary-button" onclick="saveGrowthRecord()">기록 저장</button>
+      </article>
+
+      <article class="card">
+        <div class="section-title">
+          <span>🌱</span>
+          <h3>성장 기록 리스트</h3>
+        </div>
+        <ul id="growthList" class="content-list"></ul>
+      </article>
+
+      <button class="secondary-button" onclick="showScreen('homeScreen')">홈으로 돌아가기</button>
+    </section>
+
+    <section id="recommendScreen" class="screen">
+      <header class="screen-header">
+        <button class="icon-button" onclick="showScreen('homeScreen')" aria-label="홈으로">←</button>
+        <h2>식물 추천</h2>
+      </header>
+
+      <article class="card form-card">
+        <label for="levelSelect">식물 키우기 레벨</label>
+        <select id="levelSelect">
+          <option>초보자</option>
+          <option>보통</option>
+          <option>잘 키움</option>
+        </select>
+
+        <label for="sunSelect">햇빛 환경</label>
+        <select id="sunSelect">
+          <option>적음</option>
+          <option>보통</option>
+          <option>많음</option>
+        </select>
+
+        <label for="spaceSelect">공간 크기</label>
+        <select id="spaceSelect">
+          <option>작은 공간</option>
+          <option>중간 공간</option>
+          <option>넓은 공간</option>
+        </select>
+
+        <button class="primary-button" onclick="recommendPlant()">식물 추천 받기</button>
+      </article>
+
+      <article id="recommendResult" class="card result-card hidden"></article>
+      <button class="secondary-button" onclick="showScreen('homeScreen')">홈으로 돌아가기</button>
+    </section>
+
+    <section id="communityScreen" class="screen">
+      <header class="screen-header">
+        <button class="icon-button" onclick="showScreen('homeScreen')" aria-label="홈으로">←</button>
+        <h2>커뮤니티</h2>
+      </header>
+
+      <article class="card form-card">
+        <label for="postInput">커뮤니티 글 작성</label>
+        <textarea id="postInput" rows="3" placeholder="우리 동네 식물 소식을 남겨보세요."></textarea>
+        <button class="primary-button" onclick="savePost()">게시글 올리기</button>
+        <button class="secondary-button compact" onclick="showScreen('chatScreen')">식물 토의 채팅방으로 이동</button>
+      </article>
+
+      <article class="card">
+        <div class="section-title">
+          <span>💬</span>
+          <h3>게시글 리스트</h3>
+        </div>
+        <ul id="postList" class="content-list"></ul>
+      </article>
+
+      <button class="secondary-button" onclick="showScreen('homeScreen')">홈으로 돌아가기</button>
+    </section>
+
+    <section id="chatScreen" class="screen">
+      <header class="screen-header">
+        <button class="icon-button" onclick="showScreen('communityScreen')" aria-label="커뮤니티로">←</button>
+        <h2>식물 토의 채팅방</h2>
+      </header>
+
+      <article class="card chat-card">
+        <div id="chatList" class="chat-list"></div>
+        <div class="chat-input-row">
+          <input id="chatInput" type="text" placeholder="채팅 메시지를 입력하세요">
+          <button onclick="sendChat()">보내기</button>
+        </div>
+      </article>
+
+      <button class="secondary-button" onclick="showScreen('communityScreen')">커뮤니티로 돌아가기</button>
+      <button class="secondary-button" onclick="showScreen('homeScreen')">홈으로 돌아가기</button>
+    </section>
+  </main>
+
+  <script src="./script.js"></script>
+</body>
+</html>
